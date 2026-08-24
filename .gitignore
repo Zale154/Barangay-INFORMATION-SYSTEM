@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+vendor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env
+.env
+.env.local
+
+# Uploads
+uploads/
+storage/
+*.tmp
+
+# Backup
+*.bak
+*.backup
+backups/
+
+# Cache
+.cache/
+.parcel-cache/
+
+# Build
+dist/
+build/
