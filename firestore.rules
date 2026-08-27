@@ -1,0 +1,154 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      );
+    }
+
+    function role() {
+      return userDoc().data.role;
+    }
+
+    function isAdmin() {
+      return signedIn() && role() == "admin";
+    }
+
+    function isStaff() {
+      return signedIn() &&
+        (role() == "staff" ||
+         role() == "admin");
+    }
+
+    function isOfficial() {
+      return signedIn() &&
+        (role() == "official" ||
+         role() == "staff" ||
+         role() == "admin");
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() &&
+        (request.auth.uid == userId ||
+         isAdmin());
+
+      allow create: if signedIn() &&
+        request.auth.uid == userId;
+
+      allow update: if signedIn() &&
+        (request.auth.uid == userId ||
+         isAdmin());
+
+      allow delete: if isAdmin();
+    }
+
+    match /residents/{residentId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /households/{householdId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /certificateRequests/{requestId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn();
+
+      allow update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /clearanceRequests/{requestId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn();
+
+      allow update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /blotterReports/{reportId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /ordinances/{ordinanceId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /resolutions/{resolutionId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /assets/{assetId} {
+      allow read: if isOfficial();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /officials/{officialId} {
+      allow read: if isOfficial();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /revenue/{transactionId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn();
+
+      allow create, update: if isStaff();
+
+      allow delete: if isAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow read: if isAdmin();
+
+      allow create: if isStaff();
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}
